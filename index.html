@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TikTok Shop</title>
+<style>
+  :root {
+    /* iPhone-ish width. Safari URL bar at bottom is ~85px tall on iPhone in landscape… 
+       on portrait the bottom bar ≈ 50-90px depending on state.
+       We reserve ~100px safe space at the bottom so the CTA button never gets hidden. */
+    --safari-safe: 110px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: #fff;
+    overflow-x: hidden;
+  }
+
+  body {
+    width: 100%;
+    max-width: 430px; /* iPhone 14/15 Pro Max width */
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    background: inherit;
+    z-index: 10;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .header.dark {
+    border-bottom-color: rgba(255,255,255,0.06);
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 16px;
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+  }
+
+  .dark .back-btn { color: #fff; }
+
+  .header-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .dark .header-title { color: #fff; }
+
+  /* ─── Screens ─── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    /* Reserve room for bottom button + safari url bar */
+    padding-bottom: calc(var(--safari-safe) + 80px);
+  }
+
+  .screen.active { display: flex; }
+
+  .screen.dark {
+    background: #161821;
+    color: #fff;
+  }
+
+  /* ─── Bottom button: lifted above safari bar ─── */
+  .bottom-btn {
+    position: fixed;
+    /* keep above the safari url bar */
+    bottom: var(--safari-safe);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    padding: 14px 20px 14px;
+    z-index: 20;
+  }
+
+  .bottom-btn.has-bg-white { background: #fff; }
+  .bottom-btn.has-bg-dark { background: #161821; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 18px;
+    background: #fe2c55;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:active { background: #d80043; }
+
+  /* ─── Screen 1: Join ─── */
+  .hero-illustration {
+    width: 280px;
+    height: 280px;
+    margin: 12px auto 4px;
+  }
+
+  .hero-illustration svg { width: 100%; height: 100%; }
+
+  .screen-1 .content {
+    padding: 0 28px;
+    flex: 1;
+  }
+
+  .screen-1 h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #000;
+    line-height: 1.2;
+    text-align: center;
+    margin: 8px 0 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .screen-1 .desc {
+    font-size: 15px;
+    color: #6b6b6b;
+    line-height: 1.55;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .screen-1 .terms {
+    font-size: 13px;
+    color: #6b6b6b;
+    line-height: 1.55;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  .screen-1 .terms b {
+    color: #000;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  /* ─── Screen 2: Dashboard (dark) ─── */
+  .dashboard {
+    padding: 0 20px;
+    flex: 1;
+  }
+
+  .total-section {
+    text-align: center;
+    padding: 24px 0 16px;
+  }
+
+  .total-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #8b8d97;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+  }
+
+  .total-amount {
+    font-size: 64px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+  }
+
+  .total-amount .dollar-sign {
+    font-size: 36px;
+    align-self: flex-start;
+    margin-top: 10px;
+    margin-right: 4px;
+  }
+
+  .total-amount .cents {
+    font-size: 28px;
+    color: #8b8d97;
+  }
+
+  .total-change {
+    font-size: 15px;
+    color: #00d97e;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .total-change::before {
+    content: '▲';
+    font-size: 11px;
+  }
+
+  /* 2x2 stats grid */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .stat-card {
+    background: #21232f;
+    border-radius: 16px;
+    padding: 16px 16px 18px;
+  }
+
+  .stat-card .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #8b8d97;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .stat-card .stat-sub {
+    font-size: 11px;
+    color: #8b8d97;
+  }
+
+  /* Recent activity */
+  .recent-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8b8d97;
+    letter-spacing: 0.12em;
+    margin: 24px 4px 8px;
+  }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 4px;
+    border-bottom: 1px solid #21232f;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 19px;
+  }
+
+  .activity-icon.bag { background: linear-gradient(135deg, #fe2c55 0%, #a01030 100%); }
+  .activity-icon.target { background: linear-gradient(135deg, #00d97e 0%, #007a47 100%); }
+  .activity-icon.people { background: linear-gradient(135deg, #4d8cff 0%, #2b4d99 100%); }
+
+  .activity-info { flex: 1; min-width: 0; }
+
+  .activity-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .activity-time {
+    font-size: 12px;
+    color: #8b8d97;
+  }
+
+  .activity-amount {
+    font-size: 15px;
+    font-weight: 700;
+    color: #00d97e;
+  }
+
+  /* ─── Screen 3: Eligibility ─── */
+  .screen-3 .content {
+    padding: 20px 24px 0;
+    flex: 1;
+  }
+
+  .info-paragraph {
+    font-size: 14px;
+    color: #6b6b6b;
+    line-height: 1.55;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 24px;
+  }
+
+  .screen-3 h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #000;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .check-list {
+    list-style: none;
+    margin-bottom: 16px;
+  }
+
+  .check-list li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    font-size: 15px;
+    color: #000;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: itemIn 0.4s ease forwards;
+  }
+
+  .check-list li:nth-child(1) { animation-delay: 0.1s; }
+  .check-list li:nth-child(2) { animation-delay: 0.3s; }
+  .check-list li:nth-child(3) { animation-delay: 0.5s; }
+  .check-list li:nth-child(4) { animation-delay: 0.7s; }
+
+  @keyframes itemIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .check-icon {
+    width: 30px;
+    height: 30px;
+    background: #d6f5e3;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .check-icon svg {
+    width: 15px;
+    height: 15px;
+    color: #00b562;
+  }
+
+  .check-list li .highlight {
+    color: #3b82f6;
+    font-weight: 600;
+  }
+
+  .agree-box {
+    background: #fff0f3;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .agree-check {
+    width: 20px;
+    height: 20px;
+    background: #fe2c55;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .agree-check svg {
+    width: 11px;
+    height: 11px;
+    color: white;
+  }
+
+  .agree-text {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.5;
+  }
+
+  .agree-text b {
+    color: #fe2c55;
+    font-weight: 700;
+  }
+
+  /* ─── Screen 4: Approved ─── */
+  .approved-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .success-icon {
+    width: 110px;
+    height: 110px;
+    margin-bottom: 32px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .success-circle {
+    position: absolute;
+    inset: 0;
+    background: #00d97e;
+    border-radius: 50%;
+    box-shadow: 0 0 0 12px rgba(0,217,126,0.12), 0 0 0 28px rgba(0,217,126,0.06);
+    animation: pulseRing 2s ease-in-out infinite;
+  }
+
+  @keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 12px rgba(0,217,126,0.12), 0 0 0 28px rgba(0,217,126,0.06); }
+    50% { box-shadow: 0 0 0 16px rgba(0,217,126,0.18), 0 0 0 36px rgba(0,217,126,0.08); }
+  }
+
+  .success-icon svg {
+    width: 50px;
+    height: 50px;
+    color: white;
+    position: relative;
+    z-index: 1;
+  }
+
+  .approved-content h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #000;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .approved-content p {
+    font-size: 15px;
+    color: #6b6b6b;
+    line-height: 1.55;
+    max-width: 320px;
+  }
+
+  /* Confetti */
+  .confetti {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confetti span {
+    position: absolute;
+    width: 10px;
+    height: 14px;
+    top: -20px;
+    animation: confettiFall 3.5s linear forwards;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(120vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ─── Reviewing modal ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: rgba(40,42,52,0.95);
+    border-radius: 16px;
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    min-width: 200px;
+  }
+
+  .modal-spinner {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #00f2ea, #fe2c55, transparent 70%);
+    -webkit-mask: radial-gradient(circle, transparent 60%, black 62%);
+            mask: radial-gradient(circle, transparent 60%, black 62%);
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .modal-text {
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  /* ⭐⭐⭐ THE BLUR — only on $ sign ⭐⭐⭐ */
+  .blur-dollar {
+    filter: blur(6px);
+    user-select: none;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ Screen 1: Join ════════════════ -->
+<div class="screen screen-1 active" id="screen1">
+  <div class="header">
+    <button class="back-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="header-title">TikTok Shop</div>
+  </div>
+
+  <div class="content">
+    <div class="hero-illustration">
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+        <text x="125" y="50" font-size="28" text-anchor="middle">✨</text>
+        <text x="225" y="80" font-size="36" text-anchor="middle">👕</text>
+        <text x="60" y="100" font-size="36" text-anchor="middle">💄</text>
+        <text x="50" y="180" font-size="36" text-anchor="middle">👜</text>
+
+        <ellipse cx="140" cy="240" rx="80" ry="14" fill="#fde2e8"/>
+        <ellipse cx="140" cy="200" rx="55" ry="42" fill="#f5d2b8"/>
+        <circle cx="140" cy="135" r="48" fill="#f5d2b8"/>
+        <path d="M 95 130 Q 95 95 140 90 Q 185 95 185 130 Q 180 105 165 100 Q 150 115 140 110 Q 130 115 115 100 Q 100 105 95 130 Z" fill="#6b3a1a"/>
+        <path d="M 100 110 Q 140 70 180 110" stroke="#3a3a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="98" cy="138" rx="14" ry="18" fill="#3a3a3a"/>
+        <ellipse cx="182" cy="138" rx="14" ry="18" fill="#3a3a3a"/>
+        <circle cx="112" cy="148" r="9" fill="#f5a8a8" opacity="0.75"/>
+        <circle cx="168" cy="148" r="9" fill="#f5a8a8" opacity="0.75"/>
+        <circle cx="127" cy="138" r="4" fill="#1a1a1a"/>
+        <circle cx="153" cy="138" r="4" fill="#1a1a1a"/>
+        <path d="M 130 158 Q 140 168 150 158" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="92" cy="192" rx="14" ry="22" fill="#f5d2b8" transform="rotate(-25 92 192)"/>
+        <ellipse cx="188" cy="192" rx="14" ry="22" fill="#f5d2b8" transform="rotate(25 188 192)"/>
+
+        <!-- Coin: keep circle clear, blur only the $ via foreignObject -->
+        <circle cx="218" cy="210" r="38" fill="#fe2c55"/>
+        <foreignObject x="180" y="172" width="76" height="76">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:76px;display:flex;align-items:center;justify-content:center;">
+            <span class="blur-dollar" style="font-size:46px;font-weight:900;color:white;line-height:1;">$</span>
+          </div>
+        </foreignObject>
+      </svg>
+    </div>
+
+    <h1>Join the Creator Pilot Program<br>and start earning</h1>
+    <p class="desc">This program allows promising creators to earn on TikTok Shop before reaching the standard requirements.</p>
+    <p class="terms">By continuing, you agree to the <b>TikTok Shop Creator Terms of Use</b> and acknowledge that you have reviewed the <b>TikTok Shop Creator Privacy Policy</b>. Approval is subject to checks.</p>
+  </div>
+
+  <div class="bottom-btn has-bg-white">
+    <button class="btn-primary" onclick="goJoin()">Join now</button>
+  </div>
+</div>
+
+<!-- ════════════════ Screen 2: Dashboard ════════════════ -->
+<div class="screen screen-2 dark" id="screen2">
+  <div class="header dark">
+    <button class="back-btn" onclick="showScreen(1)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="header-title">TikTok Shop</div>
+  </div>
+
+  <div class="dashboard">
+    <div class="total-section">
+      <div class="total-label">TOTAL EARNINGS</div>
+      <div class="total-amount">
+        <span class="dollar-sign blur-dollar">$</span><span id="totalDollars">347</span><span class="cents">.<span id="totalCents">82</span></span>
+      </div>
+      <div class="total-change">+<span class="blur-dollar">$</span><span id="todayAmount">67.40</span> today</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">COMMISSION</div>
+        <div class="stat-value"><span class="blur-dollar">$</span><span id="statCommission">185.42</span></div>
+        <div class="stat-sub">12 orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">BONUSES</div>
+        <div class="stat-value"><span class="blur-dollar">$</span><span id="statBonuses">100.00</span></div>
+        <div class="stat-sub">3 achieved</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">REFERRALS</div>
+        <div class="stat-value"><span class="blur-dollar">$</span><span id="statReferrals">42.40</span></div>
+        <div class="stat-sub">8 invited</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">THIS WEEK</div>
+        <div class="stat-value"><span class="blur-dollar">$</span><span id="statWeek">220.00</span></div>
+        <div class="stat-sub">↑ 24% vs last</div>
+      </div>
+    </div>
+
+    <div class="recent-title">RECENT ACTIVITY</div>
+
+    <div class="activity-item">
+      <div class="activity-icon bag">🛍️</div>
+      <div class="activity-info">
+        <div class="activity-name">Product Commission</div>
+        <div class="activity-time">Today, 3:42 PM</div>
+      </div>
+      <div class="activity-amount">+<span class="blur-dollar">$</span>12.40</div>
+    </div>
+
+    <div class="activity-item">
+      <div class="activity-icon target">🎯</div>
+      <div class="activity-info">
+        <div class="activity-name">Creator Bonus</div>
+        <div class="activity-time">Today, 1:15 PM</div>
+      </div>
+      <div class="activity-amount">+<span class="blur-dollar">$</span>50.00</div>
+    </div>
+
+    <div class="activity-item">
+      <div class="activity-icon people">👥</div>
+      <div class="activity-info">
+        <div class="activity-name">Referral Reward</div>
+        <div class="activity-time">Yesterday</div>
+      </div>
+      <div class="activity-amount">+<span class="blur-dollar">$</span>5.00</div>
+    </div>
+  </div>
+
+  <div class="bottom-btn has-bg-dark">
+    <button class="btn-primary" onclick="showScreen(3)">Continue</button>
+  </div>
+</div>
+
+<!-- ════════════════ Screen 3: Eligibility ════════════════ -->
+<div class="screen screen-3" id="screen3">
+  <div class="header">
+    <button class="back-btn" onclick="showScreen(2)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="header-title">TikTok Shop</div>
+  </div>
+
+  <div class="content">
+    <p class="info-paragraph">Information about your followers and sample fulfillment data will be shared with them, and you'll be added to the creator ranking list available to them. You can turn off sharing GMV and commission data with sellers and agencies through your creator settings page.</p>
+
+    <h2>You are eligible to apply!</h2>
+
+    <ul class="check-list">
+      <li>
+        <div class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span>Meet our <span class="highlight">Community Guidelines</span></span>
+      </li>
+      <li>
+        <div class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span>Have over <span class="highlight">2000 followers</span></span>
+      </li>
+      <li>
+        <div class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span>Be at least <span class="highlight">18 years old</span></span>
+      </li>
+      <li>
+        <div class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span>Posted a video on TikTok in the last <span class="highlight">180 days</span></span>
+      </li>
+    </ul>
+
+    <div class="agree-box">
+      <div class="agree-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="agree-text">By continuing, you agree to the <b>TikTok Shop Creator Terms of Use</b> and <b>TikTok Shop Creator Privacy Policy</b>, and acknowledge that your basic info, your LIVE and video data and relevant performance data will be shared with sellers and agencies through Creator Marketplace.</div>
+    </div>
+  </div>
+
+  <div class="bottom-btn has-bg-white">
+    <button class="btn-primary" onclick="goApply()">Apply</button>
+  </div>
+</div>
+
+<!-- ════════════════ Screen 4: Approved ════════════════ -->
+<div class="screen screen-4" id="screen4">
+  <div class="header">
+    <div class="header-title">TikTok Shop</div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <div class="approved-content">
+    <div class="success-icon">
+      <div class="success-circle"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>You're approved!</h2>
+    <p>Welcome to the Creator Pilot Program. Start showcasing products and earning commissions today.</p>
+  </div>
+
+  <div class="bottom-btn has-bg-white">
+    <button class="btn-primary">Start Selling</button>
+  </div>
+</div>
+
+<!-- ════════════════ Reviewing modal ════════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-spinner"></div>
+    <div class="modal-text">Reviewing…</div>
+  </div>
+</div>
+
+<script>
+  function showScreen(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen' + n).classList.add('active');
+    window.scrollTo(0, 0);
+    if (n === 2) animateNumbers();
+    if (n === 4) launchConfetti();
+  }
+
+  function showModal() { document.getElementById('modal').classList.add('active'); }
+  function hideModal() { document.getElementById('modal').classList.remove('active'); }
+
+  function goJoin() {
+    showModal();
+    setTimeout(() => { hideModal(); showScreen(2); }, 2000);
+  }
+  function goApply() {
+    showModal();
+    setTimeout(() => { hideModal(); showScreen(4); }, 2000);
+  }
+
+  // Count-up animation
+  function animateNumbers() {
+    const targets = {
+      totalDollars: { el: document.getElementById('totalDollars'), end: 347, decimals: 0 },
+      totalCents: { el: document.getElementById('totalCents'), end: 82, decimals: 0, pad: true },
+      todayAmount: { el: document.getElementById('todayAmount'), end: 67.40, decimals: 2 },
+      statCommission: { el: document.getElementById('statCommission'), end: 185.42, decimals: 2 },
+      statBonuses: { el: document.getElementById('statBonuses'), end: 100.00, decimals: 2 },
+      statReferrals: { el: document.getElementById('statReferrals'), end: 42.40, decimals: 2 },
+      statWeek: { el: document.getElementById('statWeek'), end: 220.00, decimals: 2 }
+    };
+
+    const duration = 1400;
+    const start = performance.now();
+
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      for (const k in targets) {
+        const cfg = targets[k];
+        const val = cfg.end * ease;
+        let str = cfg.decimals === 0 ? Math.floor(val).toString() : val.toFixed(cfg.decimals);
+        if (cfg.pad && str.length < 2) str = str.padStart(2, '0');
+        cfg.el.textContent = str;
+      }
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Confetti
+  function launchConfetti() {
+    const container = document.getElementById('confetti');
+    container.innerHTML = '';
+    const colors = ['#fe2c55', '#00f2ea', '#00d97e', '#ffcd29', '#9b6cf6'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('span');
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDelay = Math.random() * 0.6 + 's';
+      c.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      c.style.transform = `rotate(${Math.random() * 360}deg)`;
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.width = (6 + Math.random() * 8) + 'px';
+      c.style.height = (8 + Math.random() * 10) + 'px';
+      container.appendChild(c);
+    }
+  }
+</script>
+
+</body>
+</html>
